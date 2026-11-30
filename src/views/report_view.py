@@ -19,14 +19,14 @@ class ReportView:
         """
         header = f"\n{'='*60}\nMELHOR MODELO — OTIMIZADO POR: {focus.upper()}\n{'='*60}"
         print(header)
-        print(f"{'Acuracia(CV - accuracy)':<28} {metrics['accuracy']:.2f}%")
-        print(f"{'Acuracia(CV - balanced_accuracy)':<28} {metrics['balanced_accuracy']:.2f}%")
-        print(f"{'Acuracia(CV - f1_score)':<28} {metrics['f1_score']:.2f}%")
-        print(f"{'Acuracia(CV - precision)':<28} {metrics['precision']:.2f}%")
-        print(f"{'Acuracia(CV - recall)':<28} {metrics['recall']:.2f}%")
-        print(f"{'Acuracia(CV - roc_auc)':<28} {metrics['roc_auc']:.2f}%")
-        print(f"{'Acuracia(CV - mcc)':<28} {metrics['mcc']:.2f}%")
-        print(f"{'Desvio Padrão (CV - ' + focus + ')':<28} {metrics['std']:.4f}%")
+        print(f"{'CV - Acurácia (accuracy)':<38} {metrics['accuracy']:.2f}%")
+        print(f"{'CV - Acurácia Balanceada':<38} {metrics['balanced_accuracy']:.2f}%")
+        print(f"{'CV - F1-Score':<38} {metrics['f1_score']:.2f}%")
+        print(f"{'CV - Precisão (PPV)':<38} {metrics['precision']:.2f}%")
+        print(f"{'CV - Recall (Sensibilidade/TPR)':<38} {metrics['recall']:.2f}%")
+        print(f"{'CV - ROC AUC':<38} {metrics['roc_auc']:.2f}%")
+        print(f"{'CV - MCC':<38} {metrics['mcc']:.2f}%")
+        print(f"{'CV - Desvio Padrão (' + focus + ')':<38} {metrics['std']:.4f}%")
         print(f"{'-'*60}")
 
     def save_model(self, grid: any, filename: str) -> None:
