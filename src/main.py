@@ -9,8 +9,6 @@ from sklearn.linear_model import Ridge
 from sklearn.svm import SVR
 
 from controllers.training_controller import TrainingController
-from sklearn.neural_network import MLPClassifier
-from sklearn.neighbors import KNeighborsClassifier
 from sklearn.preprocessing import MaxAbsScaler, MinMaxScaler, StandardScaler, RobustScaler, Normalizer, QuantileTransformer, PowerTransformer
 import warnings
 
@@ -33,5 +31,5 @@ if __name__ == "__main__":
         iterations=10,
         dict_params=dict_params
     )
-    #controller.run_data_analysis()
-    controller.run()
+    controller.run_data_analysis()
+    #controller.run()

@@ -1,14 +1,17 @@
 """
 Manipulação de dados: carregamento, preparação e divisão treino/teste.
 """
-from typing import Tuple
+from typing import Tuple, Any, List
 import numpy as np
-from sklearn.model_selection import train_test_split
+from sklearn.base import clone
+from sklearn.model_selection import (
+    train_test_split,
+    RepeatedKFold,
+    RepeatedStratifiedKFold,
+)
 from .excel_geter import preparar_dados_para_treino
 import pandas as pd
-from typing import Any
 from sklearn.inspection import permutation_importance
-import pandas as pd
 
 
 class DataHandler:
@@ -37,13 +40,20 @@ class DataHandler:
         Returns:
             Tupla contendo (X_train, X_test, y_train, y_test).
         """
-        return train_test_split(
-            X, y, test_size=test_size, random_state=random_state
+        stratify_col = None
+        if isinstance(X, pd.DataFrame) and "Grupo" in X.columns:
+            if X["Grupo"].nunique() > 1 and int(X["Grupo"].value_counts().min()) >= 2:
+                stratify_col = X["Grupo"]
+
+        X_train, X_test, y_train, y_test = train_test_split(
+            X, y, test_size=test_size, random_state=random_state, stratify=stratify_col
         )
+        self.last_balance_audit = self._compute_balance_audit(X_train, X_test)
+        return X_train, X_test, y_train, y_test
     
     def remove_feature(self, X: pd.DataFrame, removed_features: list) -> pd.DataFrame:
         """
-        Remove uma ou mais features específicas do DataFrame.
+        Remove uma ou mais features específicas do DataFrame de forma segura.
 
         Args:
             X: DataFrame de features.
@@ -52,7 +62,12 @@ class DataHandler:
         Returns:
             DataFrame com as features removidas.
         """
-        return X.drop(columns=removed_features)
+        if not removed_features:
+            return X
+        missing = [col for col in removed_features if col not in X.columns]
+        if missing:
+            print(f"[Aviso] Colunas ausentes ignoradas em remove_feature: {missing}")
+        return X.drop(columns=removed_features, errors="ignore")
 
     def load_and_split_analysis(
         self, test_size: float = 0.2, random_state: int = 67, X: pd.DataFrame = None, y: np.ndarray = None
@@ -67,10 +82,26 @@ class DataHandler:
         Returns:
             Tupla contendo (X_train, X_test, y_train, y_test).
         """
-        X, y = preparar_dados_para_treino(self.data_path)
-        return train_test_split(
-            X, y, test_size=test_size, random_state=random_state
-        )
+        if X is None or y is None:
+            X, y = preparar_dados_para_treino(self.data_path)
+        return self.load_and_split(test_size=test_size, random_state=random_state, X=X, y=y)
+
+    @staticmethod
+    def _compute_balance_audit(X_train: Any, X_test: Any) -> dict:
+        """Registra contagem e proporção dos grupos em treino e teste (em memória)."""
+        audit = {"train_n": len(X_train), "test_n": len(X_test)}
+        if isinstance(X_train, pd.DataFrame) and "Grupo" in X_train.columns:
+            tr_counts = X_train["Grupo"].value_counts().to_dict()
+            te_counts = X_test["Grupo"].value_counts().to_dict()
+            tr_props = X_train["Grupo"].value_counts(normalize=True).round(4).to_dict()
+            te_props = X_test["Grupo"].value_counts(normalize=True).round(4).to_dict()
+            audit.update({
+                "train_counts": tr_counts,
+                "test_counts": te_counts,
+                "train_props": tr_props,
+                "test_props": te_props,
+            })
+        return audit
     
     
     def __calcular_ratio_variancia(self, X_data: pd.DataFrame, y_data: np.ndarray, feature_names: list = None) -> dict:
@@ -87,12 +118,22 @@ class DataHandler:
             else:
                 X_data = pd.DataFrame(X_data)
 
+        y_arr = np.asarray(y_data)
+        n_unique = len(np.unique(y_arr))
+        if n_unique <= 1:
+            return {col: 0.0 for col in X_data.columns}
+
+        if np.issubdtype(y_arr.dtype, np.floating) or n_unique > 10:
+            group_key = pd.qcut(y_arr, q=min(4, n_unique), labels=False, duplicates="drop")
+        else:
+            group_key = y_arr
+
         ratios = {}
         for col in X_data.columns:
-            # Agrupando por label para calcular as métricas por classe
-            grouped = X_data[col].groupby(y_data)
+            # Agrupando por faixa/label para calcular as métricas inter/intraclasse
+            grouped = X_data[col].groupby(group_key)
             means = grouped.mean()
-            variances = grouped.var()
+            variances = grouped.var().fillna(0.0)
             
             var_inter = np.var(means)       # Variância entre as médias das classes
             mean_var_intra = np.mean(variances)  # Média das variâncias internas das classes
@@ -110,7 +151,15 @@ class DataHandler:
             return "Importante (Mantém)"
         return "Neutra (Pode remover)"
     
-    def make_permutation_importance(self, model: Any, X_val: pd.DataFrame, y_val: np.ndarray, feature_names: list) -> pd.DataFrame:
+    def make_permutation_importance(
+        self,
+        model: Any,
+        X_val: pd.DataFrame,
+        y_val: np.ndarray,
+        feature_names: list,
+        n_repeats: int = 30,
+        scoring: str = "neg_root_mean_squared_error",
+    ) -> pd.DataFrame:
         """
         Aplica Permutation Importance para avaliar a importância das features.
 
@@ -125,7 +174,9 @@ class DataHandler:
 
         # Calculamos o ratio com base nos dados de treino
         variance_ratios = self.__calcular_ratio_variancia(X_val, y_val, feature_names=feature_names)
-        result = permutation_importance(model, X_val, y_val, n_repeats=10, random_state=42, n_jobs=-2)
+        result = permutation_importance(
+            model, X_val, y_val, scoring=scoring, n_repeats=n_repeats, random_state=42, n_jobs=-2
+        )
         # Organizando os resultados iniciais
         importance_df = pd.DataFrame({
             'Feature': feature_names,
@@ -137,3 +188,77 @@ class DataHandler:
         importance_df = importance_df.sort_values(by='Importance_Drop', ascending=False)
 
         return importance_df
+
+    def select_features_oof_permutation(
+        self,
+        trainer: Any,
+        X_train: pd.DataFrame,
+        y_train: np.ndarray,
+        feature_names: List[str],
+        scoring: str = "neg_root_mean_squared_error",
+        n_splits: int = 5,
+        n_cv_repeats: int = 2,
+        n_repeats: int = 30,
+        random_state: int = 42,
+    ) -> Tuple[pd.DataFrame, List[str], List[str]]:
+        """
+        Seleciona features via Permutation Importance out-of-fold estritamente em X_train/y_train.
+
+        Usa RepeatedStratifiedKFold pela coluna 'Grupo' (quando presente e viável) ou
+        RepeatedKFold. Poda features com importância média <= 0 (fallback: mantém todas).
+        """
+        if isinstance(X_train, pd.DataFrame):
+            X_df = X_train.reset_index(drop=True)
+        else:
+            X_df = pd.DataFrame(X_train, columns=feature_names)
+        cols = list(X_df.columns)
+        if feature_names is not None and list(feature_names) != cols:
+            print("[Aviso] feature_names difere de X_df.columns; usando X_df.columns como fonte única.")
+        y_arr = np.asarray(y_train)
+
+        use_stratified = (
+            "Grupo" in X_df.columns
+            and X_df["Grupo"].nunique() > 1
+            and int(X_df["Grupo"].value_counts().min()) >= n_splits
+        )
+        if use_stratified:
+            cv = RepeatedStratifiedKFold(n_splits=n_splits, n_repeats=n_cv_repeats, random_state=random_state)
+            splits = list(cv.split(X_df, X_df["Grupo"]))
+        else:
+            cv = RepeatedKFold(n_splits=n_splits, n_repeats=n_cv_repeats, random_state=random_state)
+            splits = list(cv.split(X_df, y_arr))
+
+        fold_importances = []
+        for fold_idx, (tr_idx, va_idx) in enumerate(splits):
+            X_tr, X_va = X_df.iloc[tr_idx], X_df.iloc[va_idx]
+            y_tr, y_va = y_arr[tr_idx], y_arr[va_idx]
+            fold_model = trainer.train(X_tr, y_tr, random_state=random_state + fold_idx)
+            perm = permutation_importance(
+                fold_model.best_estimator_,
+                X_va,
+                y_va,
+                scoring=scoring,
+                n_repeats=n_repeats,
+                random_state=random_state + fold_idx,
+                n_jobs=-2,
+            )
+            fold_importances.append(perm.importances_mean)
+
+        mean_importances = np.mean(fold_importances, axis=0)
+        variance_ratios = self.__calcular_ratio_variancia(X_df, y_arr, feature_names=cols)
+
+        importance_df = pd.DataFrame({
+            "Feature": cols,
+            "Importance_Drop": mean_importances,
+            "Variance_Ratio": [variance_ratios[f] for f in cols],
+        })
+        importance_df["Classificacao"] = importance_df.apply(self.__classificar_feature, axis=1)
+        importance_df = importance_df.sort_values(by="Importance_Drop", ascending=False)
+
+        removed_features = [f for f, imp in zip(cols, mean_importances) if imp <= 0]
+        selected_features = [f for f in cols if f not in removed_features]
+        if not selected_features:
+            selected_features = list(cols)
+            removed_features = []
+
+        return importance_df, selected_features, removed_features

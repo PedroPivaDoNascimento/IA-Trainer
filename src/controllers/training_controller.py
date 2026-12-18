@@ -4,15 +4,17 @@ Controlador principal da aplicação.
 import time
 import random
 from models.data_handler import DataHandler
+from config.settings import SCORING_PIPELINE_MAP
 from models.trainer import Trainer
 from evaluators.metrics_handler import MetricsHandler
+from evaluators.shap_analysis import ShapAnalyzer
 from views.report_view import ReportView
 from models.excel_geter import preparar_dados_para_treino, pegar_nomes_das_features
 from views.data_report import DataReport
 from views.advanced_visualizations import AdvancedVisualizations, TrainingDiagnostic
+from typing import List, Optional
 from sklearn.preprocessing import RobustScaler, PowerTransformer
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.linear_model import LogisticRegression
 import numpy as np
 import pandas as pd
 
@@ -23,10 +25,10 @@ class TrainingController:
     def __init__(
         self,
         data_path: str,
-        metric_focus: str = "recall",
+        metric_focus: str = "rmse",
         iterations: int = 10,
-        dict_params: dict = None
-
+        dict_params: dict = None,
+        use_nested_cv: bool = False,
     ) -> None:
         """
         Inicializa as dependências do controlador.
@@ -36,13 +38,17 @@ class TrainingController:
             results_path: Caminho para labels.
             metric_focus: Métrica alvo.
             iterations: Número de execuções com random states diferentes.
+            dict_params: Grade de hiperparâmetros customizada.
+            use_nested_cv: Se True, usa nested cross-validation no treinamento.
         """
         self.data_handler = DataHandler(data_path)
-        self.trainer = Trainer(metric_focus, dict_params=dict_params)
+        self.trainer = Trainer(metric_focus, dict_params=dict_params, use_nested_cv=use_nested_cv)
         self.metrics_handler = MetricsHandler(metric_focus)
+        self.shap_analyzer = ShapAnalyzer()
         self.view = ReportView()
         self.metric_focus = metric_focus
         self.iterations = iterations
+        self.last_removed_features: Optional[List[str]] = None
 
 
 
@@ -56,7 +62,11 @@ class TrainingController:
         all_reports = []
         all_params = []
 
-        removed_features = ["MT PRE", "1RM-PRE", "MQ PRE"]
+        removed_features = (
+            self.last_removed_features
+            if self.last_removed_features is not None
+            else ["MT PRE", "1RM-PRE", "MQ PRE"]
+        )
 
         for i, rs in enumerate(random_states):
             X, y = preparar_dados_para_treino(self.data_handler.data_path)
@@ -65,6 +75,10 @@ class TrainingController:
                 random_state=rs, X=X, y=y
             )
             grid = self.trainer.train(X_train, y_train, random_state=rs)
+            if self.trainer.last_nested_cv_results:
+                print("\n--- Nested Cross-Validation (Outer Folds) ---")
+                for metric, stats in self.trainer.last_nested_cv_results.items():
+                    print(f"  {metric}: {stats['mean']:.4f} ± {stats['std']:.4f}")
             cv_metrics, report = self.metrics_handler.evaluate(grid, X_test, y_test)
 
             model_name = f"modelo_pe_frontal_esquerdo_{i+1}.pkl"
@@ -105,7 +119,30 @@ class TrainingController:
         X_train, X_val, y_train, y_val = self.data_handler.load_and_split_analysis(
             random_state=rs, X=X, y=y
         )
-    
+
+        scoring = SCORING_PIPELINE_MAP.get(self.metric_focus, "neg_root_mean_squared_error")
+        importance_df, selected_features, removed_features = self.data_handler.select_features_oof_permutation(
+            trainer=self.trainer,
+            X_train=X_train,
+            y_train=y_train,
+            feature_names=feature_names,
+            scoring=scoring,
+            n_repeats=30,
+            random_state=rs,
+        )
+        print("\n--- Resultado da Análise de Features ---")
+        print(importance_df.to_string(index=False))
+
+        # Relatório de Importância de Features
+        DataReport.generate_report_importance(importance_df)
+
+        self.last_removed_features = removed_features
+        if removed_features:
+            X_train = self.data_handler.remove_feature(X_train, removed_features=removed_features)
+            X_val = self.data_handler.remove_feature(X_val, removed_features=removed_features)
+        if hasattr(X_train, "columns") and hasattr(X_val, "columns"):
+            assert X_train.columns.equals(X_val.columns), "Colunas de X_train e X_val dessincronizadas após poda."
+
         model = self.trainer.train(X_train, y_train, random_state=rs)
         baseline_score = model.score(X_val, y_val)
         print(f"Acurácia inicial do modelo: {baseline_score:.4f}")
@@ -120,13 +157,15 @@ class TrainingController:
             y_teste=y_val
         )
 
-        #X_val_scaled = PowerTransformer().fit_transform(X_val)
-        importance_df = self.data_handler.make_permutation_importance(model, X_val, y_val, feature_names)
-        print("\n--- Resultado da Análise de Features ---")
-        print(importance_df.to_string(index=False))
-
-        # Relatório de Importância de Features
-        DataReport.generate_report_importance(importance_df)
+        #print("\n--- Análise SHAP ---")
+        #shap_result = self.shap_analyzer.analyze(
+        #    estimator=model.best_estimator_,
+        #    X_train=X_train,
+        #    X_test=X_val,
+        #    feature_names=list(X_train.columns) if hasattr(X_train, "columns") else selected_features,
+        #    run_name="data_analysis",
+        #)
+        #print(shap_result.importance_df.to_string(index=False))
 
         total_minutes = (time.time() - start_time) / 60
         print(f"Tempo gasto em minutos: {total_minutes:.2f}")
