@@ -189,6 +189,32 @@ class DataHandler:
 
         return importance_df
 
+    @staticmethod
+    def _compute_oof_importance_metrics(fold_importances: np.ndarray) -> dict[str, np.ndarray]:
+        """Calcula média, desvio padrão e frequências (>0, ==0, <0) por feature entre folds."""
+        arr = np.asarray(fold_importances, dtype=float)
+        if arr.ndim != 2 or arr.shape[0] == 0:
+            raise ValueError("fold_importances deve ser uma matriz 2D não vazia (n_folds x n_features).")
+
+        n_folds = arr.shape[0]
+        mean_imp = np.mean(arr, axis=0)
+        sd_imp = np.std(arr, axis=0, ddof=1) if n_folds > 1 else np.zeros(arr.shape[1], dtype=float)
+
+        freq_pos = np.sum(arr > 0, axis=0).astype(int)
+        freq_zero = np.sum(arr == 0, axis=0).astype(int)
+        freq_neg = np.sum(arr < 0, axis=0).astype(int)
+
+        return {
+            "Importance_Drop": mean_imp,
+            "Importance_SD": sd_imp,
+            "Freq_Positive": freq_pos,
+            "Freq_Positive_Ratio": freq_pos / n_folds,
+            "Freq_Zero": freq_zero,
+            "Freq_Zero_Ratio": freq_zero / n_folds,
+            "Freq_Negative": freq_neg,
+            "Freq_Negative_Ratio": freq_neg / n_folds,
+        }
+
     def select_features_oof_permutation(
         self,
         trainer: Any,
@@ -244,12 +270,21 @@ class DataHandler:
             )
             fold_importances.append(perm.importances_mean)
 
-        mean_importances = np.mean(fold_importances, axis=0)
+        fold_importances_arr = np.asarray(fold_importances, dtype=float)
+        metrics = self._compute_oof_importance_metrics(fold_importances_arr)
+        mean_importances = metrics["Importance_Drop"]
         variance_ratios = self.__calcular_ratio_variancia(X_df, y_arr, feature_names=cols)
 
         importance_df = pd.DataFrame({
             "Feature": cols,
             "Importance_Drop": mean_importances,
+            "Importance_SD": metrics["Importance_SD"],
+            "Freq_Positive": metrics["Freq_Positive"],
+            "Freq_Positive_Ratio": metrics["Freq_Positive_Ratio"],
+            "Freq_Zero": metrics["Freq_Zero"],
+            "Freq_Zero_Ratio": metrics["Freq_Zero_Ratio"],
+            "Freq_Negative": metrics["Freq_Negative"],
+            "Freq_Negative_Ratio": metrics["Freq_Negative_Ratio"],
             "Variance_Ratio": [variance_ratios[f] for f in cols],
         })
         importance_df["Classificacao"] = importance_df.apply(self.__classificar_feature, axis=1)

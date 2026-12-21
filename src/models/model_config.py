@@ -35,12 +35,12 @@ class ModelConfig:
             #RobustScaler(quantile_range=(20, 80)),
             #RobustScaler(quantile_range=(10, 90)),
             #RobustScaler(quantile_range=(30, 70)),
-            #MinMaxScaler(),
+            MinMaxScaler(),
             MaxAbsScaler(),
-            #QuantileTransformer(output_distribution="uniform", random_state=42),
-            #QuantileTransformer(output_distribution="normal", random_state=42),
-            #PowerTransformer(method="yeo-johnson"),
-            #Normalizer(norm="l2"),
+            QuantileTransformer(output_distribution="uniform", random_state=42),
+            QuantileTransformer(output_distribution="normal", random_state=42),
+            PowerTransformer(method="yeo-johnson"),
+            Normalizer(norm="l2"),
             #None,
         
         ]   
@@ -50,10 +50,13 @@ class ModelConfig:
         """Retorna lista de reduções disponíveis para o pipeline."""
         return [
             "passthrough",
-            #PCA(n_components=0.90, random_state=31),
-            #PCA(n_components=0.95, random_state=31),
-            PCA(n_components=0.97, random_state=31),
-            PCA(n_components=0.98, random_state=31),
+            PCA(n_components=0.90, random_state=31),
+            PCA(n_components=0.91, random_state=31),
+            #PCA(n_components=0.92, random_state=31),
+            #PCA(n_components=0.93, random_state=31),
+            PCA(n_components=0.95, random_state=31),
+            #PCA(n_components=0.97, random_state=31),
+            #PCA(n_components=0.98, random_state=31),
             PCA(n_components=0.99, random_state=31),
             #SelectKBest(score_func=f_regression, k="all")
         ]
@@ -70,21 +73,27 @@ class ModelConfig:
         reducoes = ModelConfig.get_reducoes()
 
         return [
-            {
-                "clf": [SVR()],
-                "clf__C": [40, 60, 50,],
-                "clf__kernel": ["linear"],
-                "clf__gamma": ["scale", "auto"],
-                "scaler": scalers,
-                "reducao": reducoes,   
-            },
+            #{
+            #    "clf": [SVR()],
+            #    "clf__C": [7, 10, 20, 30],
+            #    "clf__kernel": ["rbf"],
+            #    "clf__coef0": [0.0, 0.1, 0.2],
+            #    #"clf__gamma": ["scale", "auto"],
+            #    #"clf__tol": [1e-4, 1e-3, 1e-2],
+            #    #"clf__shrinking": [True, False],
+            #    #"clf__epsilon": [0.1, 0.2, 0.3],
+            #    #"clf__cache_size": [100, 200, 300],
+            #    "scaler": scalers,
+            #    "reducao": reducoes,   
+            #},
             #{
             #    "clf": [RandomForestRegressor(random_state=42)],
-            #    "clf__n_estimators": [145],
-            #    "clf__max_depth": [None],
-            #    "clf__min_samples_split": [5],
-            #    "clf__criterion": ["squared_error"],
-            #    "clf__ccp_alpha": [0.01],
+            #    "clf__n_estimators": [50, 100, 150],
+            #    #"clf__max_depth": [None],
+            #    "clf__min_samples_split": [1, 2, 4, 6],
+            #    "clf__criterion": ["squared_error", "poisson"],
+            #    #"clf__ccp_alpha": [0.01],
+            #    "clf__min_samples_leaf": [1, 2, 3],
             #    "scaler": [None],
             #    "reducao": reducoes,
             #},
@@ -97,15 +106,17 @@ class ModelConfig:
             #    "scaler": [None],
             #    "reducao": ["passthrough"],
             #},
-            #{
-            #    "clf": [GradientBoostingRegressor(random_state=42)],
-            #    "clf__n_estimators": [125],
-            #    "clf__learning_rate": [0.125],
-            #    "clf__max_depth": [4],
-            #    "clf__loss": ["absolute_error"],
-            #    "scaler": [None],
-            #    "reducao": reducoes,
-            #},
+            {
+                "clf": [GradientBoostingRegressor(random_state=42)],
+                "clf__n_estimators": [25, 50, 75, 100],
+                #"clf__learning_rate": [0.25, 0.1, 0.05, 0.075, 0.9],
+                "clf__subsample": [0, 0.5, 1.0],
+                "clf__min_samples_split": [1, 2, 3],
+                #"clf__criterion": ["friedman_mse", "squared_error"],
+                #"clf__loss": ["absolute_error", "squared_error", "huber", "quantile"],
+                "scaler": [None],
+                "reducao": reducoes,
+            },
             #{
             #     "clf": [KNeighborsRegressor()],
             #     "clf__n_neighbors": [7],
@@ -116,17 +127,19 @@ class ModelConfig:
             #},
             #{
             #    "clf": [LinearRegression()],
-            #    "clf__fit_intercept": [True, False],
-            #    "clf__positive": [False, True],
+            #    #"clf__fit_intercept": [True, False],
+            #    #"clf__positive": [False, True],
+            #    #"clf__copy_X": [True, False],
+            #    "clf__tol": [1e-4],
             #    "scaler": scalers,
             #    "reducao": reducoes,
             #},
             #{
             #    "clf": [Ridge()],
-            #    "clf__alpha": [0.25,0.35, 0.4, 0.45],
-            #    #"clf__solver": ["auto", "svd", "cholesky", "lsqr", "saga"],
-            #    "clf__tol": [5.5e-4, 6e-4, 7e-4, 8e-4, 9e-4],
-            #    "clf__fit_intercept": [True, False],
+            #    "clf__alpha": [0.25, 0.5, 0.75, 1],
+            #    "clf__solver": ["auto", "svd", "cholesky", "lsqr", "saga"],
+            #    #"clf__tol": [1e-4, 2e-4, 5e-4],
+            #    #"clf__fit_intercept": [True, False],
             #    "scaler": scalers,
             #    "reducao": reducoes,
             #},
@@ -139,17 +152,13 @@ class ModelConfig:
             #{
             #    "clf": [ElasticNet(random_state=42)],
             #    # Força total da penalidade (escala logarítmica recomendada)
-            #    "clf__alpha": [0.1, 0.5 ,1.0],
+            #    "clf__alpha": [0.5, 0.75, 1],
             #    # Proporção entre L1 (Lasso) e L2 (Ridge)
-            #    "clf__l1_ratio": [0.3, 0.5, 0.7],
-            #    # Algoritmo de otimização (assim como no Lasso)
+            #    #"clf__l1_ratio": [0.25, 0.5, 0.75],
+            #    "clf__max_iter": [250, 500, 750, 1000],
             #    #"clf__selection": ["cyclic", "random"],
-            #    # Tolerância de convergência e máximo de iterações
             #    #"clf__tol": [1e-4, 1e-3],
-            #    #"clf__max_iter": [2000, 5000],
-            #    # Cálculo do intercepto
-            #    "clf__fit_intercept": [True, False],
-            #    # Pré-processadores do seu pipeline
+            #    #"clf__fit_intercept": [True, False],
             #    "scaler": scalers,
             #    "reducao": reducoes,
             #},

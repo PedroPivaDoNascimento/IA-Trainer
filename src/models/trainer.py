@@ -124,8 +124,8 @@ class Trainer:
                 for metric in self.scoring
                 if f"test_{metric}" in cv_res
             }
-        else:
-            self.last_nested_cv_results = None
+            return None
 
+        self.last_nested_cv_results = None
         grid.fit(X_train, y_train)
         return grid

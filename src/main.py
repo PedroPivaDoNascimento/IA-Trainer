@@ -14,8 +14,8 @@ import warnings
 
 if __name__ == "__main__":
     warnings.filterwarnings("ignore")
-    #dict_params = None
-    dict_params = {'clf': [Ridge()], 'clf__alpha': [0.9], 'clf__fit_intercept': [True], 'reducao': ['passthrough'], 'scaler': [RobustScaler(quantile_range=(30, 70))]}
+    dict_params = None
+    #dict_params = {'clf': [Ridge()], 'clf__alpha': [0.9], 'clf__fit_intercept': [True], 'reducao': ['passthrough'], 'scaler': [RobustScaler(quantile_range=(30, 70))]}
 
 
     # Definição de caminhos para planilhas
@@ -24,12 +24,13 @@ if __name__ == "__main__":
     # Métrica alvo para Regressão: 'r2', 'mae', 'mse' ou 'rmse'
     METRIC_FOCO = "rmse"
 
-    # Inicializa e executa o controlador
+    # Inicializa e executa o controlador    
     controller = TrainingController(    
         data_path=DATA_PATH,
         metric_focus=METRIC_FOCO,
         iterations=10,
-        dict_params=dict_params
+        dict_params=dict_params,
+        use_nested_cv=False
     )
-    controller.run_data_analysis()
-    #controller.run()
+    #controller.run_data_analysis()
+    controller.run()

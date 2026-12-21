@@ -1,140 +1,140 @@
+        ====== MODELO 2 ======
+
+============================================================
+MELHOR MODELO — OTIMIZADO POR: RMSE
+============================================================
+Métrica (CV - R2 Score)      0.6394
+Métrica (CV - MAE)           1.3780
+Métrica (CV - MSE)           3.0804
+Métrica (CV - RMSE)          1.7056
+Desvio Padrão (CV - rmse)    0.4140
+------------------------------------------------------------
+=== Relatório de Avaliação no Teste ===
+R2 Score : 0.8765
+MAE      : 0.9751
+MSE      : 1.4198
+RMSE     : 1.1915
+
+Parâmetros: {'clf': LinearRegression(), 'reducao': PCA(n_components=0.9, random_state=31), 'scaler': MaxAbsScaler()}
+Random State usado: 44
+
+        ====== MODELO 5 ======
+
+============================================================
+MELHOR MODELO — OTIMIZADO POR: RMSE
+============================================================
+Métrica (CV - R2 Score)      0.3815
+Métrica (CV - MAE)           1.3695
+Métrica (CV - MSE)           3.0379
+Métrica (CV - RMSE)          1.7327
+Desvio Padrão (CV - rmse)    0.1893
+------------------------------------------------------------
+=== Relatório de Avaliação no Teste ===
+R2 Score : 0.9072
+MAE      : 0.8032
+MSE      : 0.9902
+RMSE     : 0.9951
+
+Parâmetros: {'clf': Ridge(), 'reducao': PCA(n_components=0.95, random_state=31), 'scaler': PowerTransformer()}
+Random State usado: 327
+
         ====== MODELO 8 ======
 
 ============================================================
 MELHOR MODELO — OTIMIZADO POR: RMSE
 ============================================================
-Métrica (CV - R2 Score)      0.5785
-Métrica (CV - MAE)           1.3970
-Métrica (CV - MSE)           3.1704
-Métrica (CV - RMSE)          1.6865
-Desvio Padrão (CV - rmse)    0.5710
+Métrica (CV - R2 Score)      0.4412
+Métrica (CV - MAE)           1.2843
+Métrica (CV - MSE)           2.9134
+Métrica (CV - RMSE)          1.6394
+Desvio Padrão (CV - rmse)    0.4752
 ------------------------------------------------------------
 === Relatório de Avaliação no Teste ===
-R2 Score : 0.8978
-MAE      : 0.9073
-MSE      : 1.2078
-RMSE     : 1.0990
+R2 Score : 0.9061
+MAE      : 0.9030
+MSE      : 1.3144
+RMSE     : 1.1465
 
-Parâmetros: {'clf': LinearRegression(), 'clf__fit_intercept': True, 'clf__positive': False, 'reducao': PCA(n_components=0.95, random_state=31), 'scaler': RobustScaler(quantile_range=(10, 90))}
-Random State usado: 857
-
-         ====== MODELO 3 ======
-
-============================================================
-MELHOR MODELO — OTIMIZADO POR: RMSE
-============================================================
-Métrica (CV - R2 Score)      0.6488
-Métrica (CV - MAE)           1.2439
-Métrica (CV - MSE)           2.7092
-Métrica (CV - RMSE)          1.6332
-Desvio Padrão (CV - rmse)    0.2048
-------------------------------------------------------------
-=== Relatório de Avaliação no Teste ===
-R2 Score : 0.8984
-MAE      : 0.8551
-MSE      : 1.2508
-RMSE     : 1.1184
-
-Parâmetros: {'clf': Ridge(), 'clf__alpha': 0.25, 'clf__fit_intercept': False, 'reducao': 'passthrough', 'scaler': MaxAbsScaler()}
-Random State usado: 775
-
-        ====== MODELO 6 ======
-
-============================================================
-MELHOR MODELO — OTIMIZADO POR: RMSE
-============================================================
-Métrica (CV - R2 Score)      0.5151
-Métrica (CV - MAE)           1.4158
-Métrica (CV - MSE)           3.6191
-Métrica (CV - RMSE)          1.8301
-Desvio Padrão (CV - rmse)    0.5193
-------------------------------------------------------------
-=== Relatório de Avaliação no Teste ===
-R2 Score : 0.8771
-MAE      : 0.8402
-MSE      : 1.1735
-RMSE     : 1.0833
-
-Parâmetros: {'clf': ElasticNet(random_state=42), 'clf__alpha': 0.1, 'clf__fit_intercept': True, 'clf__l1_ratio': 0.7, 'reducao': 'passthrough', 'scaler': StandardScaler()}
-Random State usado: 863
-
-        ====== MODELO 6 ======
-
-============================================================
-MELHOR MODELO — OTIMIZADO POR: RMSE
-============================================================
-Métrica (CV - R2 Score)      0.0592
-Métrica (CV - MAE)           1.4171
-Métrica (CV - MSE)           3.3059
-Métrica (CV - RMSE)          1.7877
-Desvio Padrão (CV - rmse)    0.3318
-------------------------------------------------------------
-=== Relatório de Avaliação no Teste ===
-R2 Score : 0.9042
-MAE      : 1.0276
-MSE      : 1.9417
-RMSE     : 1.3935
-
-Parâmetros: {'clf': SVR(), 'clf__C': 60, 'clf__gamma': 'scale', 'clf__kernel': 'linear', 'reducao': PCA(n_components=0.97, random_state=31), 'scaler': StandardScaler()}
-Random State usado: 781
-
+Parâmetros: {'clf': ElasticNet(random_state=42), 'clf__alpha': 0.001, 'reducao': PCA(n_components=0.95, random_state=31), 'scaler': MaxAbsScaler()}
+Random State usado: 147
 
         ====== MODELO 9 ======
 
 ============================================================
 MELHOR MODELO — OTIMIZADO POR: RMSE
 ============================================================
-Métrica (CV - R2 Score)      0.6618
-Métrica (CV - MAE)           1.2947
-Métrica (CV - MSE)           2.7233
-Métrica (CV - RMSE)          1.6379
-Desvio Padrão (CV - rmse)    0.2015
+Métrica (CV - R2 Score)      0.6028
+Métrica (CV - MAE)           1.4386
+Métrica (CV - MSE)           3.2835
+Métrica (CV - RMSE)          1.7985
+Desvio Padrão (CV - rmse)    0.2208
 ------------------------------------------------------------
 === Relatório de Avaliação no Teste ===
-R2 Score : 0.8922
-MAE      : 0.8402
-MSE      : 1.2234
-RMSE     : 1.1061
+R2 Score : 0.9082
+MAE      : 0.7183
+MSE      : 0.9112
+RMSE     : 0.9546
 
-Parâmetros: {'clf': SVR(), 'clf__C': 60, 'clf__gamma': 'auto', 'clf__kernel': 'rbf', 'reducao': PCA(n_components=0.97, random_state=31), 'scaler': MaxAbsScaler()}
-Random State usado: 288
+Parâmetros: {'clf': SVR(), 'clf__kernel': 'linear', 'reducao': PCA(n_components=0.9, random_state=31), 'scaler': StandardScaler()}
+Random State usado: 850
 
-        ====== MODELO 4 ======
+
+         ====== MODELO 9 ======
 
 ============================================================
 MELHOR MODELO — OTIMIZADO POR: RMSE
 ============================================================
-Métrica (CV - R2 Score)      0.1579
-Métrica (CV - MAE)           1.7886
-Métrica (CV - MSE)           5.5590
-Métrica (CV - RMSE)          2.3259
-Desvio Padrão (CV - rmse)    0.3859
+Métrica (CV - R2 Score)      0.5134
+Métrica (CV - MAE)           1.3965
+Métrica (CV - MSE)           3.4340
+Métrica (CV - RMSE)          1.8345
+Desvio Padrão (CV - rmse)    0.2622
 ------------------------------------------------------------
 === Relatório de Avaliação no Teste ===
-R2 Score : 0.7053
-MAE      : 1.5778
-MSE      : 3.9035
-RMSE     : 1.9757
+R2 Score : 0.9109
+MAE      : 0.9941
+MSE      : 1.2708
+RMSE     : 1.1273
 
-Parâmetros: {'clf': RandomForestRegressor(random_state=42), 'clf__ccp_alpha': 0.01, 'clf__criterion': 'squared_error', 'clf__max_depth': None, 'clf__min_samples_split': 5, 'clf__n_estimators': 145, 'reducao': 'passthrough', 'scaler': None}
-Random State usado: 268
+Parâmetros: {'clf': SVR(), 'clf__C': 35, 'clf__kernel': 'rbf', 'reducao': PCA(n_components=0.9, random_state=31), 'scaler': MaxAbsScaler()}
+Random State usado: 799
 
-        ====== MODELO 2 ======
+        ====== MODELO 10 ======
 
 ============================================================
 MELHOR MODELO — OTIMIZADO POR: RMSE
 ============================================================
-Métrica (CV - R2 Score)      0.4284
-Métrica (CV - MAE)           1.6946
-Métrica (CV - MSE)           4.6698
-Métrica (CV - RMSE)          2.1402
-Desvio Padrão (CV - rmse)    0.2987
+Métrica (CV - R2 Score)      0.3602
+Métrica (CV - MAE)           1.7187
+Métrica (CV - MSE)           5.2389
+Métrica (CV - RMSE)          2.2720
+Desvio Padrão (CV - rmse)    0.2774
 ------------------------------------------------------------
 === Relatório de Avaliação no Teste ===
-R2 Score : 0.7794
-MAE      : 1.0903
-MSE      : 2.0989
-RMSE     : 1.4487
+R2 Score : 0.7893
+MAE      : 1.4375
+MSE      : 2.7872
+RMSE     : 1.6695
 
-Parâmetros: {'clf': GradientBoostingRegressor(random_state=42), 'clf__learning_rate': 0.125, 'clf__loss': 'absolute_error', 'clf__max_depth': 4, 'clf__n_estimators': 125, 'reducao': 'passthrough', 'scaler': None}
-Random State usado: 123
+Parâmetros: {'clf': RandomForestRegressor(random_state=42), 'clf__n_estimators': 80, 'reducao': 'passthrough', 'scaler': None}
+Random State usado: 381
+
+        ====== MODELO 5 ======
+
+============================================================
+MELHOR MODELO — OTIMIZADO POR: RMSE
+============================================================
+Métrica (CV - R2 Score)      0.3557
+Métrica (CV - MAE)           1.6666
+Métrica (CV - MSE)           4.9913
+Métrica (CV - RMSE)          2.1797
+Desvio Padrão (CV - rmse)    0.4901
+------------------------------------------------------------
+=== Relatório de Avaliação no Teste ===
+R2 Score : 0.8607
+MAE      : 0.9584
+MSE      : 1.4299
+RMSE     : 1.1958
+
+Parâmetros: {'clf': GradientBoostingRegressor(random_state=42), 'reducao': 'passthrough', 'scaler': None}
+Random State usado: 914
